@@ -1,0 +1,30 @@
+name: Deploy temporary v70 lecture
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    if: github.repository == 'huxiaoqun/pinghe-ai-math-teaching-public'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Prepare the verified HTML
+        run: |
+          mkdir deck
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' 'https://github.com/huxiaoqun/pinghe-ai-math-teaching-public/releases/download/v70/pinghe-ai-math-teaching-v70.html' --output deck/index.html
+          echo '6f66734cffa4ac430f467d58c5f46ae30a0ff1b5d55b287c8c8849d5302eaee9  deck/index.html' | sha256sum --check
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: deck
+          retention-days: 1
+      - id: deployment
+        uses: actions/deploy-pages@v4
